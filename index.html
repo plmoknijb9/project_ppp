@@ -1,128 +1,209 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>مشروع الاستضافة السحابية | حسن</title>
-    <link href="https://googleapis.com" rel="stylesheet">
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Tajawal', sans-serif;
-        }
-        body {
-            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
-            color: #f8fafc;
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-        }
-        .card {
-            background: rgba(30, 41, 59, 0.75);
-            backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 24px;
-            padding: 40px;
-            max-width: 600px;
-            width: 100%;
-            text-align: center;
-            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
-        }
-        .badge {
-            display: inline-block;
-            background: rgba(56, 189, 248, 0.15);
-            color: #38bdf8;
-            padding: 6px 16px;
-            border-radius: 50px;
-            font-size: 0.9rem;
-            font-weight: 700;
-            margin-bottom: 20px;
-            border: 1px solid rgba(56, 189, 248, 0.3);
-        }
-        h1 {
-            font-size: 2.2rem;
-            font-weight: 800;
-            margin-bottom: 12px;
-            background: linear-gradient(to left, #38bdf8, #818cf8);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-        p {
-            color: #94a3b8;
-            font-size: 1.1rem;
-            line-height: 1.7;
-            margin-bottom: 30px;
-        }
-        .info-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 15px;
-            margin-bottom: 30px;
-            text-align: right;
-        }
-        .info-box {
-            background: rgba(15, 23, 42, 0.6);
-            padding: 15px 20px;
-            border-radius: 14px;
-            border: 1px solid rgba(255, 255, 255, 0.05);
-        }
-        .info-box span {
-            display: block;
-            font-size: 0.85rem;
-            color: #64748b;
-            margin-bottom: 4px;
-        }
-        .info-box strong {
-            font-size: 1.05rem;
-            color: #e2e8f0;
-        }
-        .status {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            color: #34d399;
-            font-weight: 700;
-            font-size: 0.95rem;
-        }
-        .dot {
-            width: 10px;
-            height: 10px;
-            background: #34d399;
-            border-radius: 50%;
-            box-shadow: 0 0 10px #34d399;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>System Alert</title>
+<style>
+  * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; padding: 0; background: #000; color: #00ff41;
+    font-family: 'Courier New', monospace; overflow: hidden;
+    height: 100vh; width: 100vw; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; text-align: center;
+  }
+  #hackScreen { display: block; width: 100%; padding: 20px; z-index: 50; }
+  .terminal {
+    text-align: right; font-size: 1.05rem; line-height: 1.8; color: #00ff41;
+    text-shadow: 0 0 8px #00ff41; min-height: 55vh; overflow-y: auto;
+    padding: 15px; border: 1px solid #00ff41; background: rgba(0,20,0,0.4);
+  }
+  .danger { color: #ff0033 !important; text-shadow: 0 0 10px #ff0033 !important; font-weight: bold; }
+  #lockScreen {
+    display: none; position: fixed; inset: 0; z-index: 80; background: #050000;
+    padding: 25px; flex-direction: column; align-items: center; justify-content: center;
+    border: 3px solid #ff0033; animation: pulseBorder 1s infinite;
+  }
+  #lockScreen h2 { color: #ff0033; font-size: 1.6rem; margin-bottom: 10px; text-shadow: 0 0 12px red; }
+  #lockScreen p { color: #ffaaaa; font-size: 1rem; margin: 8px 0; }
+  #passwordInput {
+    margin: 18px 0; padding: 12px; width: 85%; max-width: 320px; font-size: 1.2rem;
+    text-align: center; border-radius: 8px; border: 2px solid #ff0033;
+    background: #1a0000; color: #fff; outline: none;
+  }
+  #unlockBtn {
+    padding: 12px 30px; font-size: 1.1rem; background: #ff0033; color: #fff;
+    border: none; border-radius: 8px; cursor: pointer; font-weight: bold;
+  }
+  #hintBtn {
+    margin-top: 20px; background: transparent; color: #888;
+    border: 1px solid #444; padding: 8px 18px; border-radius: 6px; font-size: 0.9rem;
+  }
+  #winScreen {
+    display: none; position: fixed; inset: 0; z-index: 90; background: #001a00;
+    color: #00ff41; flex-direction: column; align-items: center; justify-content: center;
+    padding: 25px;
+  }
+  #winScreen h1 { font-size: 2rem; }
+  .scanline {
+    pointer-events: none; position: fixed; inset: 0; z-index: 95;
+    background: repeating-linear-gradient(0deg, rgba(0,0,0,0.25) 0px, rgba(0,0,0,0.25) 1px, transparent 1px, transparent 3px);
+  }
+  @keyframes pulseBorder { 50% { box-shadow: inset 0 0 40px #ff0033; } }
+  .hidden-exit {
+    position: fixed; top: 0; left: 0; width: 60px; height: 60px; z-index: 999;
+  }
+</style>
 </head>
 <body>
 
-    <div class="card">
-        <div class="badge">تكليف الاستضافة السحابية (Cloud Hosting)</div>
-        <h1>أهلاً بك في موقعي السحابي</h1>
-        <p>تم تصميم ونشر هذا الموقع الثابت بنجاح كجزء من متطلبات مقرر الحوسبة السحابية وتطبيقات الويب.</p>
-        
-        <div class="info-grid">
-            <div class="info-box">
-                <span>إعداد الطالب</span>
-                <strong>حسن (Hassan)</strong>
-            </div>
-            <div class="info-box">
-                <span>نوع الاستضافة</span>
-                <strong>Static Web Hosting</strong>
-            </div>
-            <div class="info-box">
-                <span>التقنيات المستخدمة</span>
-                <strong>HTML5 & CSS3</strong>
-            </div>
-            <div class="info-box">
-                <span>حالة الخادم</span>
-                <div class="status"><span class="dot"></span> متصل ويعمل بنجاح</div>
-            </div>
-        </div>
-    </div>
+<!-- مخرج طوارئ: الضغط 5 مرات على الزاوية العلوية اليسرى يخرج فوراً -->
+<div class="hidden-exit" id="hiddenExit"></div>
+<div class="scanline"></div>
 
+<div id="hackScreen">
+  <div class="terminal" id="terminal"></div>
+</div>
+
+<div id="lockScreen">
+  <h2>⛔ تم قفل الجهاز ⛔</h2>
+  <p>تم تشفير جميع الملفات والصور</p>
+  <p>لإلغاء القفل، أدخل كلمة المرور السرية:</p>
+  <input type="password" id="passwordInput" placeholder="أدخل كلمة السر..." autocomplete="off">
+  <button id="unlockBtn">فك القفل</button>
+  <button id="hintBtn">تلميح؟</button>
+</div>
+
+<div id="winScreen">
+  <h1>😂😂 امزح معك!</h1>
+  <p style="font-size:1.2rem; color:#fff;">جهازك سليم 100% ولم يحدث أي اختراق</p>
+  <p style="color:#0f0;">المقلب من صديقك 😎</p>
+</div>
+
+<script>
+const SECRET_CODE = "امزح"; // كلمة السر لفك القفل
+const lines = [
+  "> Initializing exploit framework...",
+  "> Scanning local network 192.168.1.0/24 ...",
+  "> Bypassing Android/iOS security layer... [OK]",
+  "> Accessing gallery & private files...",
+  "> Extracting device IMEI & contacts... [DONE]",
+  "> Encrypting user data with AES-256...",
+  "> Uploading data to remote server... 87% ... 99%",
+  "> LOCKING DEVICE..."
+];
+let audioCtx, alarmInterval, alarmStarted = false;
+
+function startAlarm() {
+  if (alarmStarted) return;
+  alarmStarted = true;
+  try {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    alarmInterval = setInterval(() => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(880, audioCtx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(220, audioCtx.currentTime + 0.3);
+      gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.35);
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(); osc.stop(audioCtx.currentTime + 0.35);
+    }, 700);
+    if (navigator.vibrate) navigator.vibrate([300,150,300,150,500]);
+  } catch(e) {}
+}
+
+function enableFullscreen() {
+  const el = document.documentElement;
+  if (!document.fullscreenElement) {
+    if (el.requestFullscreen) el.requestFullscreen().catch(()=>{});
+    else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+  }
+}
+
+function stopAlarm() {
+  if (alarmInterval) clearInterval(alarmInterval);
+  if (navigator.vibrate) navigator.vibrate(0);
+}
+
+// تشغيل الصوت وملء الشاشة عند أول لمسة أو ضغطة من المستخدم
+document.addEventListener('pointerdown', () => {
+  enableFullscreen();
+  startAlarm();
+}, { once: true });
+
+// بدء السيناريو فوراً بمجرد فتح الرابط
+function runSequence() {
+  try { startAlarm(); } catch(e) {}
+  const term = document.getElementById('terminal');
+  let i = 0;
+
+  function typeNext() {
+    if (i < lines.length) {
+      const div = document.createElement('div');
+      div.textContent = lines[i];
+      if (i >= 4) div.classList.add('danger');
+      term.appendChild(div);
+      term.scrollTop = term.scrollHeight;
+      if (navigator.vibrate) navigator.vibrate(100);
+      i++;
+      setTimeout(typeNext, 500);
+    } else {
+      setTimeout(() => {
+        document.getElementById('hackScreen').style.display = 'none';
+        const lock = document.getElementById('lockScreen');
+        lock.style.display = 'flex';
+        document.getElementById('passwordInput').focus();
+      }, 500);
+    }
+  }
+  typeNext();
+}
+
+window.addEventListener('load', runSequence);
+
+document.getElementById('unlockBtn').addEventListener('click', () => {
+  const val = document.getElementById('passwordInput').value.trim();
+  if (val === SECRET_CODE) {
+    stopAlarm();
+    document.getElementById('lockScreen').style.display = 'none';
+    document.getElementById('winScreen').style.display = 'flex';
+  } else {
+    document.getElementById('passwordInput').value = '';
+    document.getElementById('passwordInput').placeholder = 'كلمة سر خاطئة! حاول مجدداً';
+    if (navigator.vibrate) navigator.vibrate(300);
+  }
+});
+
+document.getElementById('hintBtn').addEventListener('click', () => {
+  alert("اسأل صديقك الذي أرسل لك الكود 😉");
+});
+
+// مخرج طوارئ: 5 ضغطات سريعة على الزاوية العلوية اليسرى
+let exitClicks = 0, exitTimer;
+document.getElementById('hiddenExit').addEventListener('click', () => {
+  exitClicks++;
+  clearTimeout(exitTimer);
+  exitTimer = setTimeout(()=> exitClicks = 0, 1500);
+  if (exitClicks >= 5) {
+    stopAlarm();
+    document.exitFullscreen?.().catch(()=>{});
+    location.href = "about:blank";
+  }
+});
+
+// زر Escape للخروج السريع
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    stopAlarm();
+    document.getElementById('hackScreen').style.display = 'none';
+    document.getElementById('lockScreen').style.display = 'none';
+    document.getElementById('winScreen').style.display = 'flex';
+    document.getElementById('winScreen').querySelector('h1').textContent = "تم الخروج";
+  }
+});
+</script>
 </body>
 </html>
